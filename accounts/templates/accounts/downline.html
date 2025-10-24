@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Downline - {{ root.username }}</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: auto;
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 10px;
+  }
+
+  .wallet {
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: bold;
+    font-size: 18px;
+  }
+
+  .links {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .links a {
+    margin: 0 10px;
+    text-decoration: none;
+    color: #007BFF;
+  }
+
+  .links a:hover {
+    text-decoration: underline;
+  }
+
+  ul.downline {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  ul.downline li {
+    margin: 10px 0;
+    position: relative;
+    padding-left: 20px;
+  }
+
+  ul.downline li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 10px;
+    height: 10px;
+    background: #007BFF;
+    border-radius: 50%;
+  }
+
+  .user-link {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+  }
+
+  .user-link:hover {
+    color: #007BFF;
+  }
+
+  ul.downline ul {
+    margin-left: 20px;
+    border-left: 2px dashed #ccc;
+    padding-left: 15px;
+  }
+
+  .no-referrals {
+    text-align: center;
+    color: #888;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Downline for {{ root.username }}</h1>
+    <p class="wallet">Wallet: ₹{{ root.wallet_balance }}</p>
+    <div class="links">
+      <a href="{% url 'accounts:downline' %}">My Downline</a> | 
+      <a href="/admin/">Admin</a>
+    </div>
+
+    {% if tree %}
+      <ul class="downline">
+        {% for node in tree %}
+          <li>
+            <a class="user-link" href="{% url 'accounts:downline_for_user' node.user.id %}">
+              {{ node.user.username }} (₹{{ node.user.wallet_balance }}) - Level {{ node.level }}
+            </a>
+            {% if node.children %}
+              <ul>
+                {% for child in node.children %}
+                  <li>
+                    <a class="user-link" href="{% url 'accounts:downline_for_user' child.user.id %}">
+                      {{ child.user.username }} (₹{{ child.user.wallet_balance }}) - Level {{ child.level }}
+                    </a>
+                    {% if child.children %}
+                      <ul>
+                        {% for grand in child.children %}
+                          <li>
+                            <a class="user-link" href="{% url 'accounts:downline_for_user' grand.user.id %}">
+                              {{ grand.user.username }} (₹{{ grand.user.wallet_balance }}) - Level {{ grand.level }}
+                            </a>
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="no-referrals">No referrals yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
